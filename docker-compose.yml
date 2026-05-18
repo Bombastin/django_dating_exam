@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dating_exam_db
+    environment:
+      POSTGRES_DB: dating_exam_db
+      POSTGRES_USER: dating_exam_user
+      POSTGRES_PASSWORD: dating_exam_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dating_exam_user -d dating_exam_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: dating_exam_web
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      SECRET_KEY: django-insecure-exam-local-secret-key
+      DEBUG: "True"
+      ALLOWED_HOSTS: 127.0.0.1,localhost,0.0.0.0
+      POSTGRES_DB: dating_exam_db
+      POSTGRES_USER: dating_exam_user
+      POSTGRES_PASSWORD: dating_exam_password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
