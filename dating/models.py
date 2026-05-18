@@ -7,10 +7,13 @@ from django.db.models import Q
 from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
+from .managers import UserManager
 from .validators import validate_age, validate_not_empty
 
 
 class User(AbstractUser):
+    objects = UserManager()
+
     class Gender(models.TextChoices):
         MALE = "male", "Мужской"
         FEMALE = "female", "Женский"
